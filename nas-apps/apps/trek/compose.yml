@@ -1,0 +1,33 @@
+# TREK, trip planner
+# Open http://NAS_ADDRESS:PORT (both in the .env).
+# First login: ADMIN_EMAIL / ADMIN_PASSWORD from the .env (used only on the very
+# first start; change the password in TREK afterwards).
+# Data on the pool: APP_DATA/data (database, and the key TREK encrypts stored
+# secrets with: data/.encryption_key), APP_DATA/uploads.
+# Settings and secrets: this project's .env.
+
+services:
+  trek:
+    image: mauriceboe/trek:latest
+    container_name: trek
+    user: "${APP_UID}:${APP_GID}"   # never root: runs as the trek account
+    environment:
+      TZ: ${TZ}
+      ALLOWED_ORIGINS: http://${NAS_ADDRESS}:${PORT}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?missing in the .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?missing in the .env}
+      COOKIE_SECURE: "false"         # plain http in the LAN: the login cookie must work without HTTPS
+      TRUST_PROXY: "0"               # no reverse proxy: take client addresses as they are
+    volumes:
+      - ${APP_DATA}/data:/app/data
+      - ${APP_DATA}/uploads:/app/uploads
+    ports:
+      - "${PORT}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp:uid=${APP_UID},gid=${APP_GID},mode=0700,size=128m
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    restart: unless-stopped

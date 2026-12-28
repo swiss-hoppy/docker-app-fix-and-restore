@@ -1,0 +1,27 @@
+# IT-Tools, handy converters and generators
+# Open http://NAS_ADDRESS:PORT (both in the .env).
+# Keeps no data. Settings: this project's .env.
+
+services:
+  it-tools:
+    image: corentinth/it-tools:latest
+    container_name: it-tools
+    user: "${APP_UID}:${APP_GID}"   # never root: nginx runs as the ittools account
+    read_only: true
+    tmpfs:                          # the only places nginx writes to (in memory)
+      - /var/cache/nginx:uid=${APP_UID},gid=${APP_GID},mode=0700
+      - /run:uid=${APP_UID},gid=${APP_GID},mode=0700
+      - /tmp:uid=${APP_UID},gid=${APP_GID},mode=0700
+    ports:
+      - "${PORT}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    restart: unless-stopped

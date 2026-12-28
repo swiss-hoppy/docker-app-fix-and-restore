@@ -1,0 +1,104 @@
+# Firefly III, personal finances
+# Open http://NAS_ADDRESS:PORT (both in the .env). The first account registered
+# becomes the administrator.
+# Data on the pool: APP_DATA/db (database), APP_DATA/upload (attachments).
+# Settings and secrets: this project's .env.
+
+services:
+  app:
+    image: fireflyiii/core:latest
+    container_name: firefly
+    # The image always runs as its own www-data (UID 33); APP_DATA/upload
+    # belongs to it. The folder above it keeps everyone else out.
+    stop_signal: SIGINT
+    environment:
+      APP_KEY: ${APP_KEY:?missing in the .env}
+      APP_URL: http://${NAS_ADDRESS}:${PORT}
+      TZ: ${TZ}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: firefly
+      DB_USERNAME: firefly
+      DB_PASSWORD: ${DB_PASSWORD:?missing in the .env}
+      STATIC_CRON_TOKEN: ${STATIC_CRON_TOKEN:?missing in the .env}
+      NGINX_LISTEN_IP_PROTOCOL: ipv4   # the NAS uses no IPv6
+      NGINX_ACCESS_LOG: /dev/null     # the cron URL contains the token
+    volumes:
+      - ${APP_DATA}/upload:/var/www/html/storage/upload
+    ports:
+      - "${PORT}:8080"
+    networks:
+      - default
+      - backend
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mariadb:lts
+    container_name: firefly-db
+    user: "${APP_UID}:${APP_GID}"
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: firefly
+      MARIADB_USER: firefly
+      MARIADB_PASSWORD: ${DB_PASSWORD:?missing in the .env}
+      MARIADB_AUTO_UPGRADE: "1"      # a newer MariaDB upgrades the database by itself
+    volumes:
+      - ${APP_DATA}/db:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+  cron:
+    # Firefly's daily jobs (recurring transactions, bills, budgets): asked every
+    # hour, Firefly does the work when it is due. Catches up after the NAS was
+    # off. Needs nothing from the Internet.
+    image: curlimages/curl:latest
+    entrypoint: []
+    container_name: firefly-cron
+    user: "${APP_UID}:${APP_GID}"
+    init: true
+    read_only: true
+    environment:
+      STATIC_CRON_TOKEN: ${STATIC_CRON_TOKEN:?missing in the .env}
+    command:
+      - sh
+      - -c
+      - |
+        while :; do
+          curl -q -fs --max-time 300 -o /dev/null --variable %STATIC_CRON_TOKEN \
+            --expand-url 'http://app:8080/api/v1/cron/{{STATIC_CRON_TOKEN:url}}' || echo "$$(date) Firefly cron call failed"
+          sleep 3600
+        done
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  backend:
+    internal: true    # the database: reachable only from Firefly itself

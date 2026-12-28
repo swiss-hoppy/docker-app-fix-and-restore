@@ -1,0 +1,30 @@
+# Heimdall, start page for all apps
+# Open http://NAS_ADDRESS:PORT (both in the .env).
+# Data on the pool: APP_DATA/config. Settings: this project's .env.
+
+services:
+  heimdall:
+    image: lscr.io/linuxserver/heimdall:latest
+    container_name: heimdall
+    # Its supervisor and the master processes start as root; everything that
+    # serves pages and touches files runs as PUID/PGID (the heimdall account).
+    environment:
+      PUID: ${APP_UID}
+      PGID: ${APP_GID}
+      TZ: ${TZ}
+      # It fetches its list of known apps in the background. Otherwise every page waits for
+      # that, and is an error if the firewall blocks the Internet.
+      QUEUE_CONNECTION: database
+    volumes:
+      - ${APP_DATA}/config:/config
+    ports:
+      - "${PORT}:80"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 1m
+    security_opt:
+      - no-new-privileges=true
+    restart: unless-stopped

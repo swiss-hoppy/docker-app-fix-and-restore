@@ -1,0 +1,22 @@
+# PairDrop, send files between devices in the LAN
+# Open http://NAS_ADDRESS:PORT (both in the .env) on two devices.
+# Keeps no data. Settings: this project's .env.
+
+services:
+  pairdrop:
+    image: ghcr.io/schlagmichdoch/pairdrop:v1.11.3
+    container_name: pairdrop
+    user: "${APP_UID}:${APP_GID}"   # never root: runs as the pairdrop account
+    entrypoint: ["node", "server/index.js"]
+    environment:
+      TZ: ${TZ}
+      RATE_LIMIT: "false"
+      WS_FALLBACK: "false"
+    ports:
+      - "${PORT}:3000"
+    read_only: true
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
