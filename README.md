@@ -93,12 +93,12 @@ This is a hobby project. Questions and reports are welcome under **Issues**, but
 nobody can promise an answer. Never post passwords, `.env` files or the logs of your
 apps there.
 
-The script and the manual were written with the AI assistants Claude and Codex. The
+The script and the manual were written with the help of AI assistants Claude and Codex. The
 project does not belong to OpenMediaVault or to the makers of the apps.
 
 ## Licence
 
-Copyright (C) 2026 The nas-apps contributors. Free software under the GNU General
+Copyright (C) 2026 The Swiss_Hoppy contributors. Free software under the GNU General
 Public License, version 3 or (at your option) any later version
 (`GPL-3.0-or-later`), without any warranty: see [`LICENSE`](LICENSE). The apps
 themselves have licences of their own.
