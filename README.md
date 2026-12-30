@@ -96,6 +96,8 @@ apps there.
 The script and the manual were written with the help of AI assistants Claude and Codex. The
 project does not belong to OpenMediaVault or to the makers of the apps.
 
+What happens to your data: [privacy notice](PRIVACY.md).
+
 ## Licence
 
 Copyright (C) 2026 The Swiss_Hoppy contributors. Free software under the GNU General
