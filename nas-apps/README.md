@@ -1,4 +1,4 @@
-# nas-apps - your Docker apps from your own catalogue (Version 2026-12_09)
+# nas-apps - your Docker apps from your own catalogue (Version 2026-12_10)
 
 nas-apps looks after the Docker apps of a home NAS with OpenMediaVault 8 (OMV). It
 installs the apps of a catalogue, takes over apps that were installed another way, and
@@ -1182,6 +1182,8 @@ change the files in `/tank/Appdata/trek-compose/` on the disk.
     (webhooks, calendar feeds, two-factor sign-in) with `ENCRYPTION_KEY`, and reads
     older ones with a key made from `SESSION_SECRET`: keep both. The administrator from
     the `.env` is made once; a password that you change in tududi is kept.
+  - `DB_POOL_MAX` lets it open up to 30 connections to its database: its own limit of
+    10 is too low for the jobs that start together at the full hour (a test counted 18).
   - Takeover of a version before 2.0, which has its data in SQLite: export the data
     there first, and import it into the new tududi, on the page Backup & Restore
     ([its guide](https://github.com/chrisvel/tududi/blob/main/docs/30-moving-to-postgres.md)).
@@ -1257,6 +1259,23 @@ with:
 
 Newest first. A version is named after its month and its number in that month:
 `YYYY-MM_NN`.
+
+### 2026-12_10 (2026-12-31)
+
+- **tududi's jobs at the full hour:** on a NAS in use, tududi's log showed `Operation
+  timeout` at full hours. Its jobs start at the same time there and need more connections
+  to the database than the 10 that tududi allows itself; reminders could be missed. A new
+  installation now allows 30.
+
+Copy the folder and start the script once as in
+[A new version of nas-apps](#a-new-version-of-nas-apps). If you have tududi from an earlier
+version, copy the changed entry, then choose tududi and accept the update:
+
+```bash
+cp nas-apps/apps/tududi/compose.yml /tank/Appdata/.nas-apps/apps/tududi/
+```
+
+If you had set `DB_POOL_MAX` in the project's override, you can take it out there afterwards.
 
 ### 2026-12_09 (2026-12-28)
 

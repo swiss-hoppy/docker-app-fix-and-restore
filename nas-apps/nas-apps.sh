@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
 # nas-apps.sh: installs the Docker apps of your own catalogue on this NAS and
-# keeps them in order (2026-12_09). Run as root on a NAS with OpenMediaVault 8,
+# keeps them in order (2026-12_10). Run as root on a NAS with OpenMediaVault 8,
 # Docker and OMV's Compose plugin (Compose Files = the app data folder, e.g.
 # /tank/Appdata). A NAS made with the NAS setup has all of it:
 # https://github.com/swiss-hoppy/Debian-ZFS-NAS_OMV-Photostructure
@@ -68,7 +68,7 @@ warn() { printf '[%(%F %T)T] WARNING: %s\n' -1 "$*" >&2; }
 die()  { DIED=1; printf '[%(%F %T)T] ERROR: %s\n' -1 "$*" >&2; exit 1; }
 
 # (A nas-apps that is already on the pool reads this line: its form stays.)
-VERSION="2026-12_09"
+VERSION="2026-12_10"
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(dirname "$SCRIPT_PATH")"
 POOL_FILES=(README.md LICENSE)   # go to the pool together with the script

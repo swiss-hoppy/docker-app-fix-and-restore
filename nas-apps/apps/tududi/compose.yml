@@ -16,6 +16,9 @@ services:
       PGID: ${APP_GID}
       TZ: ${TZ}
       DATABASE_URL: postgres://tududi:${DB_PASSWORD:?missing in the .env}@db:5432/tududi
+      # Connections to the database. With tududi's own 10, the jobs that start
+      # together at the full hour can block each other ("Operation timeout").
+      DB_POOL_MAX: "30"
       TUDUDI_SESSION_SECRET: ${SESSION_SECRET:?missing in the .env}
       TUDUDI_ENCRYPTION_KEY: ${ENCRYPTION_KEY:?missing in the .env}
       TUDUDI_USER_EMAIL: ${ADMIN_EMAIL:?missing in the .env}
